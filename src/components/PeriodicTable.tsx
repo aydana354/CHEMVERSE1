@@ -5,6 +5,7 @@ import type { Category, ElementData } from '../data/types';
 import { CAT_COLOR, CAT_ORDER, scaleColor } from '../lib/cats';
 import { elementUrl, QR } from '../lib/qr';
 import { num, useLang } from '../i18n';
+import { ElementThumb } from './ElementVisual';
 import { tempStr } from '../lib/format';
 
 type Mode = 'cat' | 'en' | 'dens' | 'ie' | 'melt' | 'crust';
@@ -242,6 +243,7 @@ export function PeriodicTable({ compact = false }: { compact?: boolean }) {
                   <b className="pt-cell__z">{el.z}</b>
                   <i className={`pt-cell__dot pt-cell__dot--${el.state}`} aria-hidden="true" />
                 </span>
+                {!study && <ElementThumb el={el} height={compact ? 16 : 22} />}
                 <span className="pt-cell__sym">{el.sym}</span>
                 {!study && <span className="pt-cell__name">{L(el.name)}</span>}
                 {!study && <span className="pt-cell__mass">{num(el.mass, 3, lang)}</span>}

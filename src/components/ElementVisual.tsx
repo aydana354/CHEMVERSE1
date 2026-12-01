@@ -12,6 +12,30 @@ export function photoOf(sym: string): PhotoEntry | undefined {
   return PHOTOS[sym];
 }
 
+/**
+ * Компактная фотография реального образца для ячейки периодической таблицы.
+ * Используется уменьшенная версия снимка Wikimedia Commons, поэтому
+ * вся таблица из 118 ячеек остаётся лёгкой и грузится лениво.
+ */
+export function ElementThumb({ el, height = 22 }: { el: ElementData; height?: number }) {
+  const photo = photoOf(el.sym);
+  const [failed, setFailed] = useState(false);
+  const tint = tintOf(el);
+  const c = COLOR_TEXT[tint] ?? COLOR_TEXT.silver;
+  const use = Boolean(photo) && !failed;
+  const small = use ? photo!.thumb.replace(/\/(\d+)px-/, '/240px-') : '';
+
+  return (
+    <span
+      className="pt-cell__photo"
+      style={{ height, background: `linear-gradient(150deg, ${c.hex}, ${c.hex2})` }}
+      aria-hidden="true"
+    >
+      {use && <img src={small} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />}
+    </span>
+  );
+}
+
 const rand = (seed: number) => {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
