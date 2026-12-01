@@ -67,7 +67,7 @@ export function VirtualLab() {
     // 1. Кислота + основание
     if (sa.kind === 0 && sb.kind === 1) {
       const acid = sa.cation === 'H⁺' ? sa : sb;
-      const base = sa.kind === 1 ? sa : sb;
+      const base = sb;
       const nAcid = acid === sa ? nA : nB;
       const nBase = base === sa ? nA : nB;
       const diff = nAcid - nBase;
