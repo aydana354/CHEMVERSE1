@@ -508,6 +508,7 @@ const UNITS: Record<string, Record<string, number>> = {
 };
 
 export function Units() {
+  const { t } = useLang();
   const [kind, setKind] = useState<keyof typeof UNITS>('mass');
   const [from, setFrom] = useState('г');
   const [to, setTo] = useState('кг');
