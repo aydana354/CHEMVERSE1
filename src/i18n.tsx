@@ -218,6 +218,23 @@ const UI: Record<string, [string, string, string]> = {
   'calc.invalid': ['Деректерді тексеріңіз', 'Проверьте данные', 'Check the input'],
   'calc.massPlaceholder': ['Мысалы: Fe2O3, Ca(OH)2, CuSO4·5H2O', 'Например: Fe2O3, Ca(OH)2, CuSO4·5H2O', 'e.g. Fe2O3, Ca(OH)2, CuSO4·5H2O'],
   'calc.eqPlaceholder': ['Fe + O2 -> Fe2O3', 'Fe + O2 -> Fe2O3', 'Fe + O2 -> Fe2O3'],
+  'calc.mass': ['Масса, г', 'Масса, г', 'Mass, g'],
+  'calc.volume': ['Көлем, л', 'Объём, л', 'Volume, L'],
+  'calc.solute': ['Еріген зат массасы, г', 'Масса растворённого вещества, г', 'Solute mass, g'],
+  'calc.solution': ['Ерітінді массасы, г', 'Масса раствора, г', 'Solution mass, g'],
+  'calc.practical': ['Практикалық шығым, г', 'Практический выход, г', 'Practical yield, g'],
+  'calc.theoretical': ['Теориялық шығым, г', 'Теоретический выход, г', 'Theoretical yield, g'],
+  'calc.oxHelp': [
+    'Формуладағы барлық тотығу дәрежелерінің қосындысы зарядқа тең болуы керек.',
+    'Сумма всех степеней окисления в частице равна её заряду.',
+    'The sum of all oxidation states in a species equals its charge.',
+  ],
+  'calc.balanceOk': ['Теңдеу теңестірілді', 'Уравнение сбалансировано', 'Equation balanced'],
+  'calc.balanceFail': [
+    'Бұл жиынтық теңеспейді — коэффициенттерді тексеріңіз.',
+    'Этот набор не уравнивает реакцию — проверьте коэффициенты.',
+    'This set does not balance the reaction — check the coefficients.',
+  ],
 
   'lab.title': ['Виртуалды зертхана', 'Виртуальная лаборатория', 'Virtual laboratory'],
   'lab.lead': [
@@ -242,6 +259,10 @@ const UI: Record<string, [string, string, string]> = {
   ],
   'lab.electro': ['Электролиз (концепт)', 'Электролиз (концепт)', 'Electrolysis (concept)'],
   'lab.thermal': ['Жылу эффектісі', 'Тепловой эффект', 'Thermal effect'],
+  'lab.add': ['Тәжірибені журналға жазу', 'Записать опыт в журнал', 'Record the run'],
+  'lab.log': ['Тәжірибе журналы', 'Журнал опытов', 'Experiment log'],
+  'lab.exo': ['Экзотермиялық', 'Экзотермическая', 'Exothermic'],
+  'lab.endo': ['Эндотермиялық', 'Эндотермическая', 'Endothermic'],
 
   'game.title': ['Химиялық ойындар', 'Химические игры', 'Chemistry games'],
   'game.lead': [
