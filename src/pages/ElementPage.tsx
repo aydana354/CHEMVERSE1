@@ -265,8 +265,7 @@ export function ElementPage() {
         <div className="use-grid">
           {el.uses.map((u) => (
             <div key={u} className="use">
-              <h4>{L(USES[u]?.name ?? USES[u]) || u}</h4>
-              {USES[u]?.note && <p>{L(USES[u].note)}</p>}
+              <h4>{L(USES[u]) || u}</h4>
             </div>
           ))}
         </div>
