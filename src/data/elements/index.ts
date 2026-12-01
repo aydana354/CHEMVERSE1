@@ -16,7 +16,7 @@ export const ELEMENTS: ElementData[] = [
   ...PART_6,
 ].sort((a, b) => a.z - b.z);
 
-export const BY_SYMBOL = new Map<string, ElementData>(ELEMENTS.map((e) => [e.symbol.toLowerCase(), e]));
+export const BY_SYMBOL = new Map<string, ElementData>(ELEMENTS.map((e) => [e.sym.toLowerCase(), e]));
 export const BY_Z = new Map<number, ElementData>(ELEMENTS.map((e) => [e.z, e]));
 
 export function getElement(id: string | number | undefined): ElementData | undefined {
@@ -28,13 +28,13 @@ export function getElement(id: string | number | undefined): ElementData | undef
 }
 
 /** Лантаноиды и актиноиды вынесены в два дополнительных ряда. */
-export const LANTHANIDES = ELEMENTS.filter((e) => e.category === 'lanthanide');
-export const ACTINIDES = ELEMENTS.filter((e) => e.category === 'actinide');
+export const LANTHANIDES = ELEMENTS.filter((e) => e.cat === 'lanthanide');
+export const ACTINIDES = ELEMENTS.filter((e) => e.cat === 'actinide');
 
 /** Позиция ячейки в сетке 18 × 10 (7 периодов + 2 ряда f-блока). */
 export function cellPosition(e: ElementData): { col: number; row: number } {
-  if (e.category === 'lanthanide') return { col: e.z - 57 + 3, row: 9 };
-  if (e.category === 'actinide') return { col: e.z - 89 + 3, row: 10 };
+  if (e.cat === 'lanthanide') return { col: e.z - 57 + 3, row: 9 };
+  if (e.cat === 'actinide') return { col: e.z - 89 + 3, row: 10 };
   return { col: e.group, row: e.period };
 }
 
