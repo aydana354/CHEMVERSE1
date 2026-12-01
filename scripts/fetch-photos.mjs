@@ -1,9 +1,8 @@
 /**
- * Собирает реальные фотографии элементов из Wikipedia/Wikimedia Commons.
- * Запуск: node scripts/fetch-photos.mjs
- * Результат: src/data/elementPhotos.json  { "Fe": { "img": "...", "page": "..." } }
+ * Собирает реальные фотографии элементов из Wikipedia/Wikimedia Commons
+ * пакетными запросами (prop=pageimages). Запуск: node scripts/fetch-photos.mjs
  */
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, readFile } from 'node:fs/promises';
 
 const ELEMENTS = {
   H: 'Hydrogen', He: 'Helium', Li: 'Lithium', Be: 'Beryllium', B: 'Boron', C: 'Carbon',
@@ -29,43 +28,71 @@ const ELEMENTS = {
   Ts: 'Tennessine', Og: 'Oganesson',
 };
 
-const out = {};
-const syms = Object.keys(ELEMENTS);
+const byTitle = new Map();
+for (const [sym, title] of Object.entries(ELEMENTS)) byTitle.set(title.toLowerCase(), sym);
 
-async function grab(sym) {
-  const title = ELEMENTS[sym];
-  const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}?redirect=true`;
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'CHEMVERSE/1.0 (educational project)' } });
-    if (!res.ok) return null;
-    const json = await res.json();
-    const img = json.originalimage?.source || json.thumbnail?.source;
-    if (!img) return null;
-    return {
-      img: img.replace(/^http:/, 'https:'),
-      thumb: (json.thumbnail?.source || img).replace(/^http:/, 'https:'),
-      page: json.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}`,
-      credit: 'Wikimedia Commons',
-    };
-  } catch {
-    return null;
+let previous = {};
+try {
+  previous = JSON.parse(await readFile('src/data/elementPhotos.json', 'utf8'));
+} catch {}
+
+const out = { ...previous };
+const titles = Object.values(ELEMENTS);
+
+async function batch(list) {
+  const url =
+    'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2' +
+    '&prop=pageimages&piprop=thumbnail|original&pithumbsize=900&pilicense=any&redirects=1&titles=' +
+    encodeURIComponent(list.join('|'));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': 'CHEMVERSE/1.0 (educational)' } });
+      if (res.status === 429) {
+        await new Promise((r) => setTimeout(r, 2500));
+        continue;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      const json = await res.json();
+      const q = json.query || {};
+      const redirects = new Map((q.redirects || []).map((r) => [r.to.toLowerCase(), r.from.toLowerCase()]));
+      const normalized = new Map((q.normalized || []).map((n) => [n.to.toLowerCase(), n.from.toLowerCase()]));
+
+      for (const page of q.pages || []) {
+        const title = (page.title || '').toLowerCase();
+        let sym = byTitle.get(title);
+        if (!sym) {
+          const norm = normalized.get(title);
+          if (norm) sym = byTitle.get(norm);
+        }
+        if (!sym) {
+          const redir = redirects.get(title);
+          if (redir) sym = byTitle.get(redir);
+        }
+        if (!sym || !(page.original || page.thumbnail)) continue;
+        const original = (page.original?.source || page.thumbnail.source).replace(/^http:/, 'https:');
+        const thumb = (page.thumbnail?.source || original).replace(/^http:/, 'https:');
+        out[sym] = {
+          img: original,
+          thumb,
+          page: `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`,
+          credit: 'Wikimedia Commons',
+        };
+      }
+      return;
+    } catch (err) {
+      await new Promise((r) => setTimeout(r, 1200));
+    }
   }
 }
 
-let i = 0;
-async function worker() {
-  while (i < syms.length) {
-    const sym = syms[i++];
-    const data = await grab(sym);
-    if (data) out[sym] = data;
-    process.stdout.write(`${sym}${data ? '✓' : '✗'} `);
-  }
+for (let i = 0; i < titles.length; i += 20) {
+  const chunk = titles.slice(i, i + 20);
+  await batch(chunk);
+  process.stdout.write(`пакет ${i / 20 + 1}: ${Object.keys(out).length}/118\n`);
+  await new Promise((r) => setTimeout(r, 700));
 }
-
-await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
 
 await mkdir('src/data', { recursive: true });
 await writeFile('src/data/elementPhotos.json', JSON.stringify(out, null, 1));
-console.log(`\n\nСобрано ${Object.keys(out).length} из ${syms.length} изображений.`);
-const missing = syms.filter((s) => !out[s]);
-if (missing.length) console.log('Нет изображений:', missing.join(', '));
+const missing = Object.keys(ELEMENTS).filter((s) => !out[s]);
+console.log(`Итого ${Object.keys(out).length}/118. Без фото: ${missing.join(', ') || '—'}`);
