@@ -19,11 +19,17 @@ export function photoOf(sym: string): PhotoEntry | undefined {
  */
 export function ElementThumb({ el, height = 22 }: { el: ElementData; height?: number }) {
   const photo = photoOf(el.sym);
-  const [failed, setFailed] = useState(false);
+  // 0 — компактный размер, 1 — исходный снимок, 2 — процедурная иллюстрация
+  const [stage, setStage] = useState(0);
   const tint = tintOf(el);
   const c = COLOR_TEXT[tint] ?? COLOR_TEXT.silver;
-  const use = Boolean(photo) && !failed;
-  const small = use ? photo!.thumb.replace(/\/(\d+)px-/, '/240px-') : '';
+  const orig = photo?.thumb ?? '';
+  const widthMatch = orig.match(/\/(\d+)px-/);
+  const origWidth = widthMatch ? Number(widthMatch[1]) : 0;
+  const targetWidth = Math.min(origWidth || 320, 320);
+  const compact = orig ? orig.replace(/\/(\d+)px-/, `/${targetWidth}px-`) : '';
+  const src = stage === 0 ? compact : orig;
+  const showImg = Boolean(photo) && stage < 2 && Boolean(src);
 
   return (
     <span
@@ -31,7 +37,15 @@ export function ElementThumb({ el, height = 22 }: { el: ElementData; height?: nu
       style={{ height, background: `linear-gradient(150deg, ${c.hex}, ${c.hex2})` }}
       aria-hidden="true"
     >
-      {use && <img src={small} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />}
+      {showImg && (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setStage((s) => s + 1)}
+        />
+      )}
     </span>
   );
 }
