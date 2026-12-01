@@ -80,7 +80,7 @@ function qCategory(el: ElementData, t: (k: string) => string): Q {
 }
 
 function qElectrons(el: ElementData): Q {
-  const correctVal = String(el.shells.reduce((a, b) => a + b, 0));
+  const correctVal = String(el.sh.reduce((a, b) => a + b, 0));
   const pool = Array.from({ length: 30 }, (_, i) => String(el.z + i - 15)).filter((v) => Number(v) > 0);
   const { options, correct } = optionsWith(correctVal, pool);
   return {
